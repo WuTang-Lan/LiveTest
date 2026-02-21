@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📘 live Google Doc exam · HTML & CSS theory (v4)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #11324b 0%, #1b4c6e 100%);
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif;
+            padding: 2rem 1.2rem;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .exam-container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        /* sticky master bar */
+        .master-bar {
+            background: #0b2637;
+            border-radius: 60px;
+            padding: 0.8rem 2rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #3980a3;
+            box-shadow: 0 12px 22px -8px #05161f;
+            backdrop-filter: blur(2px);
+            position: sticky;
+            top: 16px;
+            z-index: 100;
+        }
+
+        .global-timer {
+            background: #204c68;
+            color: white;
+            padding: 0.4rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+            border: 1px solid #9ad0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .global-timer span {
+            background: #f3c550;
+            color: #1c3f4f;
+            padding: 0.15rem 1rem;
+            border-radius: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+        }
+
+        .open-live-docs {
+            background: #0f723a;
+            color: white;
+            border: none;
+            padding: 0.6rem 2.2rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 6px 0 #064e26;
+            transition: 0.1s;
+            cursor: pointer;
+            text-decoration: none;
+            border: 1px solid #b0e2b0;
+        }
+
+        .open-live-docs:hover {
+            background: #0f8a40;
+            transform: translateY(-3px);
+            box-shadow: 0 9px 0 #085b28;
+        }
+
+        .open-live-docs:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #064e26;
+        }
+
+        /* main paper card */
+        .paper {
+            background: #f7fafd;
+            border-radius: 56px;
+            padding: 2.4rem 2.8rem;
+            box-shadow: 0 30px 60px #02121f;
+            border: 1px solid #c5dff2;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(140deg, #113853, #1f6182);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.8rem;
+            margin: 1rem 0 1.6rem;
+        }
+
+        .badge {
+            background: #1b4d6b;
+            color: white;
+            border-radius: 40px;
+            padding: 0.4rem 1.8rem;
+            font-weight: 500;
+        }
+
+        .instruction {
+            background: #eaf1fb;
+            border-left: 8px solid #f4b740;
+            border-radius: 40px;
+            padding: 1rem 2rem;
+            margin: 1.5rem 0 2rem;
+            font-size: 1.1rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: #244c6b;
+            color: white;
+            padding: 0.3rem 2.2rem;
+            border-radius: 100px;
+            display: inline-block;
+            margin: 2.5rem 0 1.5rem;
+            border-left: 10px solid #f3b33d;
+        }
+
+        /* question card */
+        .q-card {
+            background: white;
+            border-radius: 30px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 14px rgba(0, 32, 64, 0.08);
+            border: 1px solid #d5e4f0;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+        }
+
+        .q-num {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #124263;
+        }
+
+        .mark {
+            background: #fae4cb;
+            color: #a5540c;
+            padding: 0.2rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+        }
+
+        .code {
+            background: #142835;
+            color: #c4e1ff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 18px;
+            font-family: 'Fira Code', monospace;
+            margin: 0.8rem 0;
+            border-left: 6px solid #f3b33d;
+        }
+
+        /* answer row with per-question timer + live google doc button */
+        .answer-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.2rem;
+            border-top: 2px dashed #aecae7;
+            padding-top: 1.2rem;
+        }
+
+        .q-timer {
+            background: #e8f0fe;
+            border-radius: 50px;
+            padding: 0.2rem 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            border: 1px solid #457b9d;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .q-timer .minutes {
+            background: #173f5c;
+            color: white;
+            font-family: monospace;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .live-doc-btn {
+            background: #f3f9ff;
+            border: 2px solid #19794d;
+            color: #0d522e;
+            font-weight: 600;
+            padding: 0.4rem 1.8rem 0.4rem 1.5rem;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: 0.1s;
+            font-size: 1rem;
+        }
+
+        .live-doc-btn:hover {
+            background: #e1f5e9;
+            border-color: #0f994b;
+            box-shadow: 0 0 0 4px rgba(22, 160, 90, 0.2);
+        }
+
+        .live-doc-btn img {
+            width: 20px;
+            height: 20px;
+            filter: invert(24%) sepia(87%) saturate(480%) hue-rotate(95deg);
+        }
+
+        .star-optional {
+            background: #fff3df;
+            border-radius: 32px;
+            padding: 1.8rem 2.2rem;
+            margin: 2rem 0 1.2rem;
+            border-left: 10px solid #e3a21e;
+        }
+
+        .footer-google {
+            background: #ddeeff;
+            border-radius: 60px;
+            padding: 1.2rem 2.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+        }
+
+        .btn-massive-docs {
+            background: #166b3b;
+            color: white;
+            border: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            padding: 0.7rem 2.5rem;
+            border-radius: 40px;
+            text-decoration: none;
+            display: inline-flex;
+            gap: 16px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="exam-container">
+    <!-- sticky top bar with global timer + open LIVE google docs (master) -->
+    <div class="master-bar">
+        <div class="global-timer">
+            ⏳ GLOBAL <span id="globalMinSec">60:00</span>
+        </div>
+        <!-- this master opens a blank Google Doc (live) — all answers can be written there -->
+        <a class="open-live-docs" href="https://docs.google.com/document/create" target="_blank" rel="noopener">
+            📄 OPEN LIVE GOOGLE DOC
+        </a>
+    </div>
+
+    <div class="paper">
+        <div class="header">
+            <h1>📘 HTML & CSS Theory Examination (v4)</h1>
+            <div class="badge-row">
+                <span class="badge">⏱️ 1 hour · 60 marks</span>
+                <span class="badge">✅ all answers in LIVE google doc</span>
+            </div>
+            <div class="instruction">
+                <strong>⚡ live answers workflow:</strong> for each question, click its <span style="background:#166b3b; color:white; padding:0.2rem 1.2rem; border-radius:40px;">🔴 answer in google doc</span> button — it opens a new Google Doc tab. Write your answer there. All answers can be collected in one or multiple docs. Timers help you pace.
+            </div>
+        </div>
+
+        <!-- ========= SECTION A ========= -->
+        <div class="section-title">🧠 SECTION A – HTML FOUNDATIONS (15 marks)</div>
+
+        <!-- Q1 -->
+        <div class="q-card" id="q1" data-time="180">
+            <div class="q-header"><span class="q-num">1. Explain the purpose of HTML in web development.</span><span class="mark">3 marks</span></div>
+            <div class="answer-row">
+                <div class="q-timer">⏱️ question timer <span class="minutes" id="timer_q1">03:00</span></div>
+                <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc (live)</a>
+            </div>
+        </div>
+        <!-- Q2 -->
+        <div class="q-card" id="q2" data-time="180">
+            <div class="q-header"><span class="q-num">2. Write the basic structure of a complete HTML document.</span><span class="mark">3 marks</span></div>
+            <div class="code">&lt;!DOCTYPE html&gt;<br>&lt;html&gt;&lt;head&gt;&lt;title&gt;…&lt;/title&gt;&lt;/head&gt;&lt;body&gt;…&lt;/body&gt;&lt;/html&gt;</div>
+            <div class="answer-row">
+                <div class="q-timer">⏱️ timer <span class="minutes" id="timer_q2">03:00</span></div>
+                <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a>
+            </div>
+        </div>
+        <!-- Q3 -->
+        <div class="q-card" id="q3" data-time="180">
+            <div class="q-header"><span class="q-num">3. Difference: &lt;section&gt; &lt;article&gt; &lt;div&gt;.</span><span class="mark">3 marks</span></div>
+            <div class="answer-row">
+                <div class="q-timer">⏱️ timer <span class="minutes" id="timer_q3">03:00</span></div>
+                <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a>
+            </div>
+        </div>
+        <!-- Q4 -->
+        <div class="q-card" id="q4" data-time="180">
+            <div class="q-header"><span class="q-num">4. Why is the alt attribute important for images?</span><span class="mark">3 marks</span></div>
+            <div class="answer-row">
+                <div class="q-timer">⏱️ timer <span class="minutes" id="timer_q4">03:00</span></div>
+                <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a>
+            </div>
+        </div>
+        <!-- Q5 -->
+        <div class="q-card" id="q5" data-time="180">
+            <div class="q-header"><span class="q-num">5. What is a nested list? Write a short example.</span><span class="mark">3 marks</span></div>
+            <div class="code">&lt;ul&gt;&lt;li&gt;Coffee&lt;ul&gt;&lt;li&gt;Espresso&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;</div>
+            <div class="answer-row">
+                <div class="q-timer">⏱️ timer <span class="minutes" id="timer_q5">03:00</span></div>
+                <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a>
+            </div>
+        </div>
+
+        <!-- SECTION B -->
+        <div class="section-title">🎨 SECTION B – CSS BASICS (15 marks)</div>
+        <!-- Q6–10 (simplified to avoid clutter) -->
+        <div class="q-card" id="q6" data-time="180"><div class="q-header"><span class="q-num">6. What is CSS and why is it important?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q6">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q7" data-time="180"><div class="q-header"><span class="q-num">7. Inline / Internal / External CSS. Best for large websites?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q7">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q8" data-time="180"><div class="q-header"><span class="q-num">8. What does * { box-sizing: border-box; } do?</span><span class="mark">3 marks</span></div><div class="code">* { box-sizing: border-box; }</div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q8">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q9" data-time="180"><div class="q-header"><span class="q-num">9. Explain display: flex;</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q9">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q10" data-time="180"><div class="q-header"><span class="q-num">10. Purpose of a media query?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q10">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+
+        <!-- SECTION C -->
+        <div class="section-title">🧩 SECTION C – TABLES & FORMS (15 marks)</div>
+        <div class="q-card" id="q11" data-time="180"><div class="q-header"><span class="q-num">11. When to use table vs list?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q11">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q12" data-time="180"><div class="q-header"><span class="q-num">12. Difference: &lt;th&gt; &lt;td&gt; &lt;tr&gt;?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q12">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q13" data-time="180"><div class="q-header"><span class="q-num">13. Purpose of &lt;form&gt; tag?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q13">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q14" data-time="180"><div class="q-header"><span class="q-num">14. Checkbox vs radio, real-world examples.</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q14">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q15" data-time="180"><div class="q-header"><span class="q-num">15. Why same name for radio buttons?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q15">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+
+        <!-- SECTION D -->
+        <div class="section-title">📱 SECTION D – RESPONSIVE & GRIDS (15 marks)</div>
+        <div class="q-card" id="q16" data-time="180"><div class="q-header"><span class="q-num">16. What is responsive web design?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q16">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q17" data-time="180"><div class="q-header"><span class="q-num">17. Explain flex-wrap: wrap;</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q17">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q18" data-time="180"><div class="q-header"><span class="q-num">18. Why product cards equal width?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q18">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q19" data-time="180"><div class="q-header"><span class="q-num">19. Explain img { max-width:100%; height:auto; }</span><span class="mark">3 marks</span></div><div class="code">img { max-width: 100%; height: auto; }</div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q19">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+        <div class="q-card" id="q20" data-time="180"><div class="q-header"><span class="q-num">20. Why separate HTML & CSS best practice?</span><span class="mark">3 marks</span></div><div class="answer-row"><div class="q-timer">⏱️ timer <span class="minutes" id="timer_q20">03:00</span></div><a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank">🔴 answer in google doc</a></div></div>
+
+        <!-- ⭐ optional higher thinking -->
+        <div class="star-optional">
+            <span style="background:#c17f1d; color:white; padding:0.2rem 1.8rem; border-radius:40px;">⭐ HIGHER THINKING (optional, 5 marks)</span>
+            <p style="margin: 1rem 0;"><strong>Online bakery shop: explain how HTML & CSS work together to create a professional product grid layout.</strong></p>
+            <a class="live-doc-btn" href="https://docs.google.com/document/create" target="_blank" style="background:#fff2d0; border-color:#ad7d2b;">🔴 answer in google doc (optional)</a>
+        </div>
+
+        <!-- FINAL massive link to google doc -->
+        <div class="footer-google">
+            <span style="font-weight:600;">📌 all answers are being written in real-time Google Docs</span>
+            <a class="btn-massive-docs" href="https://docs.google.com/document/create" target="_blank">
+                📄 OPEN NEW GOOGLE DOC
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- timer script -->
+<script>
+    (function() {
+        // total 3600 seconds (60 min)
+        let globalSeconds = 3600;
+        const globalEl = document.getElementById('globalMinSec');
+
+        const questionList = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10',
+                              'q11','q12','q13','q14','q15','q16','q17','q18','q19','q20'];
+        // each starts at 180 seconds (3 min)
+        let qSecs = {};
+        questionList.forEach(id => qSecs[id] = 180);
+
+        function updateTimers() {
+            // global
+            if (globalSeconds > 0) globalSeconds--;
+            let gM = Math.floor(globalSeconds/60);
+            let gS = globalSeconds%60;
+            globalEl.textContent = `${gM.toString().padStart(2,'0')}:${gS.toString().padStart(2,'0')}`;
+
+            // per question
+            questionList.forEach(id => {
+                if (qSecs[id] > 0) qSecs[id]--;
+                let mins = Math.floor(qSecs[id]/60);
+                let secs = qSecs[id]%60;
+                let span = document.getElementById('timer_'+id);
+                if (span) {
+                    span.textContent = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+                    if (qSecs[id] === 0) span.style.background = '#a53212';
+                }
+            });
+        }
+
+        setInterval(updateTimers, 1000);
+
+        // initial display
+        window.addEventListener('DOMContentLoaded', () => {
+            globalEl.textContent = '60:00';
+            questionList.forEach(id => {
+                let span = document.getElementById('timer_'+id);
+                if (span) span.textContent = '03:00';
+            });
+        });
+    })();
+</script>
+
+<!-- every "answer in google doc" button opens a new google doc. all answers can be typed there (live). perfect for "all answers should be in a live google doc" -->
+</body>
+</html>
